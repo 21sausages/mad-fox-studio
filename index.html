@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MAD FOX STUDIO — AI‑контент: видео, изображения, голос</title>
+  <meta name="description" content="Студия AI‑контента: генеративное видео, изображения, клоны голоса и 3D. Шоурил, AI‑портфолио, услуги и быстрый бриф." />
+  <meta property="og:title" content="MAD FOX STUDIO" />
+  <meta property="og:description" content="AI‑контент: text‑to‑video, image generation, voice cloning, 3D. Шоурил и портфолио." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="" />
+  <meta name="theme-color" content="#04060A" />
+  <style>
+    /* ====== Цвета и тема ====== */
+    :root{
+      --bg:#04060A;           /* почти чёрный */
+      --txt:#E6F2FF;          /* светлый текст */
+      --muted:#9BB3C7;        /* вторичный */
+      --blue:#00C8FF;         /* неоново‑синий */
+      --violet:#7C3AED;       /* неоново‑фиолетовый */
+      --cyan:#00FFD1;         /* неоново‑циановый */
+      --card:#0A0F18CC;       /* стекло */
+      --stroke:#0E1624;       /* границы */
+      --ok:#36E39F;
+      --warn:#FFC857;
+      --err:#FF5C8A;
+      --radius:20px;
+      --shadow:0 12px 40px rgba(0,0,0,.45);
+    }
+
+    /* ====== Сброс и базовая типографика ====== */
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    img,video{max-width:100%;display:block}
+    a{color:var(--txt);text-decoration:none}
+    .container{width:min(1200px,92vw);margin-inline:auto}
+
+    /* ====== Фон с неоновым градиентом ====== */
+    .neon-bg{
+      position:fixed;inset:-20vmax;z-index:-2;
+      background: radial-gradient(40vmax 40vmax at 10% 10%, rgba(0,200,255,.28), transparent 60%),
+                  radial-gradient(35vmax 35vmax at 90% 20%, rgba(124,58,237,.24), transparent 60%),
+                  radial-gradient(45vmax 45vmax at 80% 85%, rgba(0,255,209,.18), transparent 60%);
+      filter:saturate(1.2) blur(20px);
+      animation: drift 36s ease-in-out infinite alternate;
+    }
+    @keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(2vmax,-2vmax,0)}}
+
+    /* ====== Сетка‑маска (аккуратная) ====== */
+    .grid-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background-image: linear-gradient(transparent 95%, rgba(0,200,255,.07) 96%, transparent 97%),
+                        linear-gradient(90deg, transparent 95%, rgba(124,58,237,.07) 96%, transparent 97%);
+      background-size: 100% 28px, 28px 100%;
+      mask-image: radial-gradient(closest-side, rgba(0,0,0,.55), transparent 85%);
+      opacity:.45
+    }
+
+    /* ====== Хедер ====== */
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(to bottom, rgba(4,6,10,.8), rgba(4,6,10,.3) 60%, transparent);backdrop-filter: blur(8px)}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 220deg, var(--blue), var(--violet), var(--cyan), var(--blue));box-shadow:0 0 24px rgba(0,200,255,.55), inset 0 0 18px rgba(124,58,237,.6)}
+    .brand h1{font-weight:700;font-size:18px;letter-spacing:.6px;margin:0}
+    nav ul{display:flex;gap:18px;list-style:none;margin:0;padding:0}
+    nav a{opacity:.86}
+    nav a:hover{opacity:1;text-shadow:0 0 12px rgba(0,200,255,.6)}
+    .cta{display:flex;gap:10px}
+    .btn{--glow:rgba(0,200,255,.6); --b:var(--blue);
+      display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;border:1px solid var(--stroke);
+      background:linear-gradient(180deg, #0B1322, #070B12);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), var(--shadow);
+      transition:.2s transform, .2s box-shadow, .2s filter;
+    }
+    .btn:hover{transform:translateY(-2px);box-shadow:0 0 28px var(--glow), var(--shadow)}
+    .btn.primary{border-color:transparent;background:linear-gradient(120deg, var(--blue), var(--violet) 55%, var(--cyan));color:#001014;font-weight:700;letter-spacing:.2px}
+    .btn.primary{filter:saturate(1.2)}
+
+    /* ====== Hero ====== */
+    .hero{padding:80px 0 36px}
+    .hero-inner{display:grid;grid-template-columns: 1.2fr .8fr;gap:28px;align-items:center}
+    .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+    .title{font-size:clamp(28px,4vw,56px);line-height:1.05;margin:10px 0 14px;font-weight:900}
+    .title .grad{background:linear-gradient(120deg, var(--blue), var(--violet) 60%, var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(0,200,255,.35)}
+    .subtitle{color:var(--muted);max-width:60ch}
+    .hero-vid{
+      border-radius:var(--radius);overflow:hidden;border:1px solid var(--stroke);
+      background:linear-gradient(180deg, #0B1322, #070B12);box-shadow:var(--shadow)
+    }
+    .hero-vid .frame{position:relative;aspect-ratio:16/9}
+    .hero-vid .badge{position:absolute;inset:auto 10px 10px auto;padding:6px 10px;border-radius:999px;background:#05101A99;border:1px solid var(--stroke);backdrop-filter:blur(6px);font-size:12px}
+
+    /* ====== Сессии/блоки ====== */
+    section{padding:56px 0}
+    .section-h{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px}
+    .section-h h2{margin:0;font-size:clamp(22px,3vw,36px)}
+    .section-h p{margin:0;color:var(--muted)}
+
+    /* ====== Карточки ====== */
+    .cards{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+    .card{grid-column:span 4;background:var(--card);border:1px solid var(--stroke);backdrop-filter: blur(8px);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+    .card .media{position:relative;aspect-ratio:16/9;background:linear-gradient(120deg, rgba(0,200,255,.18), rgba(124,58,237,.18));display:grid;place-items:center}
+    .card .label{position:absolute;left:10px;top:10px;padding:4px 8px;border-radius:999px;border:1px solid var(--stroke);background:#06111D99;font-size:12px}
+    .card .body{padding:14px}
+    .card h3{margin:0 0 6px;font-size:18px}
+    .card p{margin:0;color:var(--muted)}
+    @media (max-width:960px){.card{grid-column:span 6}.hero-inner{grid-template-columns:1fr}.cta{display:none}}
+    @media (max-width:620px){.card{grid-column:span 12}}
+
+    /* ====== Фильтры портфолио ====== */
+    .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .chip{padding:6px 12px;font-size:14px;border-radius:999px;border:1px solid var(--stroke);background:#06111D99;cursor:pointer;opacity:.8}
+    .chip.active,.chip:hover{opacity:1;box-shadow:0 0 20px rgba(0,200,255,.35)}
+
+    /* ====== Видео‑резюме ====== */
+    .resume{display:grid;grid-template-columns: .9fr 1.1fr;gap:18px}
+    .resume .bio{background:var(--card);border:1px solid var(--stroke);border-radius:var(--radius);padding:18px}
+    .resume small{color:var(--muted)}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--stroke);background:#06111D99;margin:6px 6px 0 0;font-size:13px}
+
+    /* ====== Клиенты ====== */
+    .logos{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;opacity:.9}
+    .logos .logo-card{display:grid;place-items:center;height:72px;background:var(--card);border:1px solid var(--stroke);border-radius:14px}
+    @media (max-width:820px){.resume{grid-template-columns:1fr}.logos{grid-template-columns:repeat(3,1fr)}}
+
+    /* ====== Футер ====== */
+    footer{padding:42px 0 60px;color:var(--muted)}
+    .footer-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    .socials{display:flex;gap:10px}
+    .soc{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg, #0B1322, #070B12);border:1px solid var(--stroke)}
+    .copy{opacity:.7}
+    @media (max-width:820px){.footer-grid{grid-template-columns:1fr}}
+
+    /* ====== Анимация появления ====== */
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease}
+    .reveal.in{opacity:1;transform:none}
+      /* ====== Кастомный курсор, выпендрёж и эффекты ====== */
+    @media (pointer:fine){
+      html.has-cursor, html.has-cursor body, html.has-cursor a, html.has-cursor button{cursor:none}
+      .cursor{position:fixed;inset:0 0 auto 0;width:0;height:0;pointer-events:none;z-index:2147483647;mix-blend-mode:normal;opacity:0;transition:opacity .2s}
+      .cursor-dot,.cursor-ring{position:absolute;will-change:transform,opacity}
+      .cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
+        background:radial-gradient(circle at 30% 30%, var(--cyan), var(--blue) 60%, transparent 70%);
+        box-shadow:0 0 12px rgba(0,200,255,.8),0 0 24px rgba(124,58,237,.4)}
+      .cursor-ring{width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+        border:2px solid rgba(0,200,255,.8);box-shadow:0 0 50px rgba(0,200,255,.35), inset 0 0 30px rgba(124,58,237,.35);
+        transition:transform .15s ease, border-color .2s ease, box-shadow .2s ease}
+      .cursor--active .cursor-ring{transform:scale(.9)}
+      .cursor--hover .cursor-ring{transform:scale(1.8);border-color:rgba(124,58,237,.95);box-shadow:0 0 70px rgba(124,58,237,.45), inset 0 0 40px rgba(0,255,209,.35)}
+    }
+    @media (pointer:coarse){.cursor{display:none!important}}
+
+    /* Прогресс-бар скролла */
+    .scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--violet),var(--cyan));
+      box-shadow:0 0 18px rgba(0,200,255,.7);z-index:60}
+
+    /* Кнопочная риппл‑волна */
+    .btn{position:relative;overflow:hidden}
+    .btn::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;left:var(--x,50%);top:var(--y,50%);
+      transform:translate(-50%,-50%) scale(var(--s,0));
+      background:radial-gradient(circle, rgba(0,255,209,.55), rgba(0,200,255,0) 60%);
+      opacity:.7;pointer-events:none;transition:transform .45s ease, opacity .45s ease}
+    .btn.rippling::after{--s:18;opacity:0}
+
+    /* Наклон карточек + неоновый блеск */
+    .card{will-change:transform;transition:transform .12s ease}
+    .card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;
+      background:radial-gradient(140px 140px at var(--px,50%) var(--py,50%), rgba(0,200,255,.18), rgba(124,58,237,.08) 40%, transparent 60%);
+      transition:opacity .2s}
+    .card:hover::after{opacity:.95}
+
+    /* Искры клика */
+    .spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle, var(--cyan), transparent 60%);filter:drop-shadow(0 0 8px rgba(0,200,255,.9));
+      animation:spark .6s ease-out forwards}
+    @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+.has-cursor .cursor{opacity:1}
+/* Fox cursor icon */
+@media (pointer:fine){
+  .cursor-fox{width:22px;height:22px;margin:-11px 0 0 -11px;position:absolute;will-change:transform;pointer-events:none}
+  .cursor-fox svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(0,200,255,.85)) drop-shadow(0 0 22px rgba(124,58,237,.35))}
+  .cursor-dot{display:none}
+}
+  </style>
+</head>
+<body>
+  <div class="neon-bg" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor-ring"></div>
+    <div class="cursor-fox" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="foxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C8FF"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><path d="M3 8 L8 3 L12 8 L16 3 L21 8 L19 15 L12 21 L5 15 Z" fill="url(#foxg)" stroke="#00FFD1" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12 L12 14 L15 12" stroke="#00FFD1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+  </div>
+  <!-- ====== Header ====== -->
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>MAD FOX STUDIO</h1>
+      </div>
+      <nav aria-label="Основная навигация">
+        <ul>
+          <li><a href="#showreel">Шоурил</a></li>
+          <li><a href="#portfolio">Портфолио</a></li>
+          <li><a href="#services">Услуги</a></li>
+          <li><a href="#resume">Видео‑резюме</a></li>
+          <li><a href="#clients">Клиенты</a></li>
+          <li><a href="#brief">Бриф</a></li>
+          <li><a href="#contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="cta">
+        <a class="btn" href="#brief">Заполнить бриф</a>
+        <a class="btn primary" href="#showreel">Смотреть шоурил</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== Hero ====== -->
+  <section class="hero container">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">AI Video · AI Image · AI Voice · 3D</div>
+        <h2 class="title">Мы делаем <span class="grad">AI‑контент</span>, который выглядит как магия — и работает как продакшн.</h2>
+        <p class="subtitle">Генеративное видео и изображения, синтез и клоны голоса, AI‑аватары, мультимодальные пайплайны. От идеи и промтов до финального мастера.</p>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn primary" href="#portfolio">Портфолио</a>
+          <a class="btn" href="#services">Услуги</a>
+        </div>
+      </div>
+      <div class="hero-vid">
+        <div class="frame">
+          <video id="heroVideo" playsinline controls poster="" preload="metadata"></video>
+          <div class="badge">Загрузите свой <b>showreel.mp4</b></div>
+        </div>
+        <div style="display:flex;gap:10px;padding:10px">
+          <input type="file" id="fileInput" accept="video/mp4,video/webm" style="display:none" />
+          <button class="btn" id="uploadBtn">Загрузить видео</button>
+          <button class="btn" id="muteToggle">Выключить/включить звук</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Шоурил ====== -->
+  <section id="showreel">
+    <div class="container">
+      <div class="section-h">
+        <h2>Шоурил</h2>
+        <p>90 секунд AI‑кейсов</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal" style="grid-column:span 8">
+          <div class="media" aria-label="Шоурил студии">
+            <!-- Вариант 1: локальный файл -->
+            <video id="reelVideo" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;border-bottom:1px solid var(--stroke)"></video>
+            <div class="label">2025</div>
+          </div>
+          <div class="body">
+            <h3>MAD FOX STUDIO — AI Reel</h3>
+            <p>Монтаж VFX/CFX/3D. Можно заменить на Vimeo/YouTube внедрение.</p>
+            <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" id="reelUpload">Загрузить файл</button>
+              <button class="btn" id="reelPlay">▶️ Воспроизвести</button>
+              <input type="file" id="reelInput" accept="video/mp4,video/webm" style="display:none" />
+            </div>
+          </div>
+        </article>
+        <aside class="card reveal" style="grid-column:span 4">
+          <div class="media" style="aspect-ratio:1.2/1">
+            <iframe id="vimeoEmbed" title="Vimeo/YouTube" width="100%" height="100%" style="border:0;border-bottom:1px solid var(--stroke)" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen src=""></iframe>
+            <div class="label">Embed</div>
+          </div>
+          <div class="body">
+            <h3>Вставка по ссылке</h3>
+            <p>Вставьте ссылку на Vimeo/YouTube.</p>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <input id="embedUrl" type="url" placeholder="https://vimeo.com/... или https://youtube.com/watch?v=..." style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)" />
+              <button class="btn" id="setEmbed">Вставить</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Портфолио ====== -->
+  <section id="portfolio">
+    <div class="container">
+      <div class="section-h">
+        <h2>Кейсы и кадры</h2>
+        <p>Выборочно — кино, реклама, геймдев</p>
+      </div>
+      <div class="filters">
+        <button class="chip active" data-filter="all">Все</button>
+        <button class="chip" data-filter="ai-video">AI‑видео</button>
+        <button class="chip" data-filter="ai-image">Изображения</button>
+        <button class="chip" data-filter="ai-voice">Голоса</button>
+        <button class="chip" data-filter="ai-3d">3D/Assets</button>
+      </div>
+      <div class="cards" id="portfolioGrid">
+        <!-- AI-кейсы -->
+        <article class="card reveal" data-tags="ai-video ai-voice">
+          <div class="media"><div class="label">AI‑видео</div><span aria-hidden="true">🎥</span></div>
+          <div class="body">
+            <h3>Text→Video рекламный спот</h3>
+            <p>Сценарий → промты → генерация → апскейл → композ.</p>
+          </div>
+        </article>
+        <article class="card reveal" data-tags="ai-image">
+          <div class="media"><div class="label">Изображения</div><span aria-hidden="true">🖼️</span></div>
+          <div class="body">
+            <h3>Бренд‑арты из промтов</h3>
+            <p>Стиль‑гайд, референсы, вариативность, outpainting.</p>
+          </div>
+        </article>
+        <article class="card reveal" data-tags="ai-voice">
+          <div class="media"><div class="label">Голоса</div><span aria-hidden="true">🎙️</span></div>
+          <div class="body">
+            <h3>Клон голоса и локализация</h3>
+            <p>Тональность, тембр, синхронизация и QC.</p>
+          </div>
+        </article>
+        <article class="card reveal" data-tags="ai-3d">
+          <div class="media"><div class="label">3D/Assets</div><span aria-hidden="true">🧊</span></div>
+          <div class="body">
+            <h3>AI→3D ассеты для игр</h3>
+            <p>Gens → ретопология → PBR → интеграция в движок.</p>
+          </div>
+        </article>
+        <article class="card reveal" data-tags="ai-video ai-image">
+          <div class="media"><div class="label">AI‑видео</div><span aria-hidden="true">⚡</span></div>
+          <div class="body">
+            <h3>Image→Video титры</h3>
+            <p>Стайлить кадры, анимировать, маппить под музыку.</p>
+          </div>
+        </article>
+        <article class="card reveal" data-tags="ai-image ai-3d">
+          <div class="media"><div class="label">Изображения</div><span aria-hidden="true">✨</span></div>
+          <div class="body">
+            <h3>Каталоги и кампании</h3>
+            <p>Пакетная генерация, контроль поз/сцен, правки по маскам.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Услуги ====== -->
+  <section id="services">
+    <div class="container">
+      <div class="section-h">
+        <h2>Услуги</h2>
+        <p>Полный цикл или модульно</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal">
+          <div class="media"><div class="label">AI‑видео</div></div>
+          <div class="body">
+            <h3>Text↔Image↔Video</h3>
+            <p>Пайплайны для генеративного видео: раскадровка, промт‑инжиниринг, контроль, апскейл, композ.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="media"><div class="label">AI‑изображения</div></div>
+          <div class="body">
+            <h3>Brand Imagery</h3>
+            <p>Стили, сет‑расширение, in/outpainting, пакетная генерация под кампанию.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="media"><div class="label">Голоса</div></div>
+          <div class="body">
+            <h3>Voice Cloning & TTS</h3>
+            <p>Синтез речи, мульти‑язычная локализация, лип‑синк и QC.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="media"><div class="label">Аватары</div></div>
+          <div class="body">
+            <h3>Digital Avatars</h3>
+            <p>AI‑ведущие и персонажи: rig, анимация, фоновые сцены, синхронизация речи.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="media"><div class="label">R&D</div></div>
+          <div class="body">
+            <h3>Пайплайны и тулзы</h3>
+            <p>Автоматизация, генерация по данным, оркестрация очередей, интеграция в продакшн.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="media"><div class="label">Post</div></div>
+          <div class="body">
+            <h3>Финишинг</h3>
+            <p>Сведение AI‑слоёв с живыми съёмками: стаб, ретушь, цвет, мастера.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Видео‑резюме / О нас ====== -->
+  <section id="resume">
+    <div class="container">
+      <div class="section-h">
+        <h2>Видео‑резюме и команда</h2>
+        <p>1–2 минуты, кто мы и как решаем задачи</p>
+      </div>
+      <div class="resume">
+        <div class="bio reveal">
+          <h3 style="margin-top:0">О студии</h3>
+          <p>MAD FOX STUDIO — студия AI‑контента. Делаем видео, изображения и голоса на генеративных моделях, соединяем с классическим продакшном. Фокус на скорость, контроль качества и бесшовный пайплайн.</p>
+          <div>
+            <span class="pill">10+ лет опыта</span>
+            <span class="pill">Кино / Реклама / Игры</span>
+            <span class="pill">Remote‑friendly</span>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--stroke);margin:14px 0">
+          <small>Скачать one‑pager (PDF): <a href="#" download>mad-fox-ai.pdf</a></small>
+        </div>
+        <div class="card reveal" style="margin:0">
+          <div class="media" style="aspect-ratio:16/9">
+            <video id="cvVideo" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;border-bottom:1px solid var(--stroke)"></video>
+            <div class="label">Видео‑резюме</div>
+          </div>
+          <div class="body">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" id="cvUpload">Загрузить видео</button>
+              <input type="file" id="cvInput" accept="video/mp4,video/webm" style="display:none" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Клиенты/партнёры ====== -->
+  <section id="clients">
+    <div class="container">
+      <div class="section-h">
+        <h2>Клиенты и партнёры</h2>
+        <p>Нам доверяют бренды и студии</p>
+      </div>
+      <div class="logos reveal">
+        <div class="logo-card">Лого 1</div>
+        <div class="logo-card">Лого 2</div>
+        <div class="logo-card">Лого 3</div>
+        <div class="logo-card">Лого 4</div>
+        <div class="logo-card">Лого 5</div>
+        <div class="logo-card">Лого 6</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Бриф ====== -->
+  <section id="brief">
+    <div class="container">
+      <div class="section-h">
+        <h2>Быстрый бриф</h2>
+        <p>Ответьте на пару вопросов — вернёмся с оценкой</p>
+      </div>
+      <form id="briefForm" class="reveal" style="background:var(--card);border:1px solid var(--stroke);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow)">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+          <label>Имя<input name="name" required placeholder="Как к вам обращаться" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)"></label>
+          <label>Email<input name="email" type="email" required placeholder="you@company.com" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)"></label>
+          <label>Проект<select name="type" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)"><option>AI‑видео</option><option>AI‑изображения</option><option>AI‑голос</option><option>3D/Assets</option><option>Комбо</option></select></label>
+          <label>Бюджет<select name="budget" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)"><option>до $5k</option><option>$5–15k</option><option>$15–50k</option><option>$50k+</option></select></label>
+          <label style="grid-column:1/-1">Сроки<input name="deadline" placeholder="Например: до 20 сентября" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)"></label>
+          <label style="grid-column:1/-1">Описание<textarea name="desc" rows="4" placeholder="Что нужно сделать" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--stroke);background:#06111D99;color:var(--txt)"></textarea></label>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <button class="btn primary" type="submit">Отправить</button>
+          <small>Форма откроет письмо в вашем почтовом клиенте.</small>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====== Контакты ====== -->
+  <section id="contacts">
+    <div class="container">
+      <div class="section-h">
+        <h2>Контакты</h2>
+        <p>Свяжитесь удобным способом</p>
+      </div>
+      <div class="footer-grid reveal">
+        <div>
+          <p><b>Email:</b> <a href="mailto:hello@madfox.studio" id="emailLink">hello@madfox.studio</a></p>
+          <p><b>Telegram:</b> <a href="https://t.me/yourstudio" target="_blank" rel="noopener">@yourstudio</a></p>
+          <p><b>Behance:</b> <a href="#" target="_blank" rel="noopener">behance.net/yourstudio</a></p>
+          <p><b>ArtStation:</b> <a href="#" target="_blank" rel="noopener">artstation.com/yourstudio</a></p>
+        </div>
+        <div>
+          <p class="subtitle">Мы работаем глобально, удалённые команды и защищённые пайплайны. Запросите NDA и календарь слотов.</p>
+          <div class="socials" aria-label="Соцсети">
+            <a class="soc" href="#" title="YouTube" aria-label="YouTube">▶️</a>
+            <a class="soc" href="#" title="Vimeo" aria-label="Vimeo">V</a>
+            <a class="soc" href="#" title="Instagram" aria-label="Instagram">◎</a>
+            <a class="soc" href="#" title="LinkedIn" aria-label="LinkedIn">in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="copy">© <span id="year"></span> MAD FOX STUDIO</div>
+      <div style="opacity:.8">Сделано с ⚡ неоном</div>
+    </div>
+  </footer>
+
+  <script>
+    // ===== Helper: безопасный перебор NodeList =====
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    // Год в футере
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Плавное раскрытие блоков
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }})
+    },{threshold:.18});
+    $$('.reveal').forEach(el=>io.observe(el));
+
+    // Загрузка видео в Hero
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const heroVideo = document.getElementById('heroVideo');
+    const muteToggle = document.getElementById('muteToggle');
+    uploadBtn.addEventListener('click',()=>fileInput.click());
+    fileInput.addEventListener('change', (e)=>{
+      const f = e.target.files[0];
+      if(!f) return;
+      const url = URL.createObjectURL(f);
+      heroVideo.src = url; heroVideo.muted = true; heroVideo.play();
+    });
+    muteToggle.addEventListener('click',()=>{ heroVideo.muted = !heroVideo.muted; })
+
+    // Reel: локальная загрузка и старт
+    const reelInput = document.getElementById('reelInput');
+    const reelUpload = document.getElementById('reelUpload');
+    const reelVideo = document.getElementById('reelVideo');
+    const reelPlay = document.getElementById('reelPlay');
+    reelUpload.addEventListener('click',()=>reelInput.click());
+    reelInput.addEventListener('change',(e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const url = URL.createObjectURL(f); reelVideo.src=url;
+    });
+    reelPlay.addEventListener('click',()=>{ if(reelVideo.src) reelVideo.play(); });
+
+    // Vimeo/YT embed
+    const vimeoEmbed = document.getElementById('vimeoEmbed');
+    const embedUrl = document.getElementById('embedUrl');
+    document.getElementById('setEmbed').addEventListener('click',()=>{
+      const u = embedUrl.value.trim(); if(!u) return;
+      let src = u;
+      // Простая конверсия YT watch?v= -> embed/
+      if(u.includes('youtube.com/watch')){
+        const id = new URL(u).searchParams.get('v');
+        if(id) src = `https://www.youtube.com/embed/${id}`;
+      }
+      if(u.includes('youtu.be/')){
+        const id = u.split('youtu.be/')[1].split('?')[0];
+        if(id) src = `https://www.youtube.com/embed/${id}`;
+      }
+      vimeoEmbed.src = src;
+    });
+
+    // Видео‑резюме локально
+    const cvInput = document.getElementById('cvInput');
+    const cvUpload = document.getElementById('cvUpload');
+    const cvVideo = document.getElementById('cvVideo');
+    cvUpload.addEventListener('click',()=>cvInput.click());
+    cvInput.addEventListener('change',(e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const url = URL.createObjectURL(f); cvVideo.src=url; cvVideo.play();
+    });
+
+    // Фильтры портфолио
+    const chips = $$('.chip');
+    const grid = document.getElementById('portfolioGrid');
+    chips.forEach(ch=>ch.addEventListener('click',()=>{
+      chips.forEach(c=>c.classList.remove('active')); ch.classList.add('active');
+      const tag = ch.dataset.filter;
+      $$('.card', grid).forEach(card=>{
+        const tags = (card.getAttribute('data-tags')||'').split(' ');
+        const show = tag==='all' || tags.includes(tag);
+        card.style.display = show? 'block' : 'none';
+      });
+    }));
+
+    // Бриф → mailto
+    const briefForm = document.getElementById('briefForm');
+    briefForm.addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(briefForm));
+      const subject = encodeURIComponent(`Бриф: ${data.type} · бюджет ${data.budget}`);
+      const body = encodeURIComponent(`Имя: ${data.name}\nEmail: ${data.email}\nПроект: ${data.type}\nБюджет: ${data.budget}\nСроки: ${data.deadline}\n\nОписание:\n${data.desc}`);
+      window.location.href = `mailto:hello@neoncg.studio?subject=${subject}&body=${body}`;
+    });
+
+    // Якоря → плавный скролл
+    $$('.nav a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if(!el) return;
+        e.preventDefault();
+        const y = el.getBoundingClientRect().top + window.scrollY - 66;
+        window.scrollTo({top:y, behavior:'smooth'});
+      })
+    })
+
+      // ===== Кастомный курсор, магнит, наклоны, искры, прогресс скролла =====
+    ;(function(){
+      const fine = window.matchMedia && (window.matchMedia('(any-pointer: fine)').matches || window.matchMedia('(pointer: fine)').matches);
+      if(!fine) return;
+      document.documentElement.classList.add('has-cursor');
+      const cursor = document.getElementById('cursor');
+      if(!cursor) return;
+      const ring = cursor.querySelector('.cursor-ring');
+      const dot  = cursor.querySelector('.cursor-fox');
+      let x = innerWidth/2, y = innerHeight/2, rx=x, ry=y, px=x, py=y;
+      const lerp = (a,b,n)=> (1-n)*a + n*b;
+      addEventListener('pointermove', (e)=>{ x = e.clientX; y = e.clientY; });
+      (function loop(){ rx = lerp(rx,x,.22); ry = lerp(ry,y,.22);
+        dot.style.transform = `translate(${x}px,${y}px) rotate(${Math.atan2(y - py, x - px) * 180/Math.PI}deg)`;
+        px = x; py = y;
+        ring.style.transform = `translate(${rx}px,${ry}px)`;
+        requestAnimationFrame(loop);
+      })();
+      addEventListener('mousedown', ()=> cursor.classList.add('cursor--active'));
+      addEventListener('mouseup',   ()=> cursor.classList.remove('cursor--active'));
+
+      // Hover масштаб курсора
+      $$('.a, button, .chip, .card, .soc'); // no-op to avoid errors if selector changes
+      $$('.chip, .card, .soc, a, button').forEach(el=>{
+        el.addEventListener('mouseenter', ()=> cursor.classList.add('cursor--hover'));
+        el.addEventListener('mouseleave', ()=> cursor.classList.remove('cursor--hover'));
+      });
+
+      // Магнит для кликабельных
+      $$('.btn, .chip, nav a').forEach(el=>{
+        el.style.transition = 'transform .15s ease';
+        el.addEventListener('mousemove', (e)=>{
+          const r = el.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+          const dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+          el.style.transform = `translate(${dx*6}px, ${dy*6}px)`;
+        });
+        el.addEventListener('mouseleave', ()=>{ el.style.transform=''; });
+      });
+
+      // Наклон карточек + блик
+      $$('.card').forEach(card=>{
+        card.addEventListener('mousemove', (e)=>{
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          const rxDeg = (py - .5) * -8;
+          const ryDeg = (px - .5) * 12;
+          card.style.transform = `perspective(800px) rotateX(${rxDeg}deg) rotateY(${ryDeg}deg)`;
+          card.style.setProperty('--px', (px*100)+'%');
+          card.style.setProperty('--py', (py*100)+'%');
+        });
+        card.addEventListener('mouseleave', ()=>{ card.style.transform=''; });
+      });
+
+      // Риппл на кнопках
+      $$('.btn').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const r = btn.getBoundingClientRect();
+          btn.style.setProperty('--x', (e.clientX - r.left)+'px');
+          btn.style.setProperty('--y', (e.clientY - r.top)+'px');
+          btn.classList.remove('rippling'); void btn.offsetWidth; btn.classList.add('rippling');
+          setTimeout(()=>btn.classList.remove('rippling'), 520);
+        });
+      });
+
+      // Прогресс‑бар скролла
+      const bar = document.querySelector('.scroll-progress');
+      const onScroll = ()=>{
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const p = Math.max(0, Math.min(1, scrollY / max));
+        bar.style.width = (p*100)+'%';
+      };
+      onScroll(); addEventListener('scroll', onScroll);
+      // ESC — вернуть системный курсор
+      addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ document.documentElement.classList.remove('has-cursor'); }});
+
+      // Искры при клике
+      addEventListener('mousedown', (e)=>{
+        for(let i=0;i<10;i++){
+          const s = document.createElement('div');
+          s.className = 'spark';
+          s.style.left = e.clientX+'px'; s.style.top = e.clientY+'px';
+          const a = Math.random()*Math.PI*2; const v = 40+Math.random()*60;
+          s.style.setProperty('--dx', Math.cos(a)*v+'px');
+          s.style.setProperty('--dy', Math.sin(a)*v+'px');
+          document.body.appendChild(s);
+          s.addEventListener('animationend', ()=> s.remove());
+        }
+      });
+    })();
+
+    // ===== Простые runtime-тесты (в консоль) =====
+    ;(function tests(){
+      try{
+        console.groupCollapsed('MAD FOX STUDIO: runtime checks');
+        console.assert(Array.from(document.querySelectorAll('.reveal')) instanceof Array, 'Array.from works on NodeList');
+        console.assert($$('.chip').length > 0, 'Chips exist');
+        console.assert(typeof IntersectionObserver !== 'undefined', 'IntersectionObserver available');
+        console.groupEnd();
+      }catch(err){ console.warn('Runtime checks failed', err); }
+    })();
+  </script>
+</body>
+</html>
